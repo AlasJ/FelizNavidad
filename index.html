@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para ti, Olguita ✨ | Feliz Navidad</title>
+    
+    <!-- Tailwind CSS para diseño responsivo y utilidades -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Tipografías elegantes, cálidas y navideñas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        script: ['"Great Vibes"', 'cursive'],
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        midnight: '#090d16',
+                        deepblue: '#11192c',
+                        warmgold: '#f5d076',
+                        softgold: '#fde68a',
+                        crimson: '#be123c',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos personalizados para atmósferas, brillos y animaciones suaves */
+        body {
+            background: radial-gradient(circle at 50% 20%, #17233c 0%, #090d16 75%, #05070c 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #f8fafc;
+        }
+
+        /* Canvas de nieve en el fondo */
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Canvas de partículas mágicas (chispas/corazones al tocar estrellas) */
+        #sparkle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        /* Efecto cristal esmerilado cálido */
+        .glass-card {
+            background: rgba(17, 25, 44, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(245, 208, 118, 0.25);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75), 
+                        0 0 40px rgba(245, 208, 118, 0.08);
+        }
+
+        /* Brillo dorado sutil para textos y botones */
+        .gold-glow {
+            text-shadow: 0 0 20px rgba(245, 208, 118, 0.45);
+        }
+
+        .btn-glow {
+            box-shadow: 0 0 20px rgba(245, 208, 118, 0.35);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .btn-glow:hover {
+            box-shadow: 0 0 32px rgba(245, 208, 118, 0.65);
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        .btn-glow:active {
+            transform: scale(0.98);
+        }
+
+        /* Luces navideñas superiores */
+        @keyframes twinkle-warm {
+            0%, 100% { opacity: 1; transform: scale(1); filter: drop-shadow(0 0 8px #fbbf24); }
+            50% { opacity: 0.45; transform: scale(0.88); filter: drop-shadow(0 0 2px #fbbf24); }
+        }
+
+        @keyframes twinkle-rose {
+            0%, 100% { opacity: 0.5; transform: scale(0.9); filter: drop-shadow(0 0 3px #fb7185); }
+            50% { opacity: 1; transform: scale(1.05); filter: drop-shadow(0 0 10px #fb7185); }
+        }
+
+        .light-warm {
+            animation: twinkle-warm 2.6s infinite ease-in-out;
+        }
+
+        .light-rose {
+            animation: twinkle-rose 3.1s infinite ease-in-out;
+        }
+
+        /* Animación de entrada fluida para la carta y párrafos */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-up {
+            opacity: 0;
+            animation: fadeUp 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .delay-1 { animation-delay: 0.2s; }
+        .delay-2 { animation-delay: 0.5s; }
+        .delay-3 { animation-delay: 0.9s; }
+        .delay-4 { animation-delay: 1.3s; }
+        .delay-5 { animation-delay: 1.7s; }
+        .delay-6 { animation-delay: 2.1s; }
+
+        /* Latido suave para estrellas interactivas */
+        @keyframes floatStar {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .star-float {
+            animation: floatStar 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="relative flex flex-col items-center justify-center p-4 sm:p-6 selection:bg-warmgold selection:text-midnight">
+
+    <!-- Canvas de Nieve Suave -->
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- Canvas de Chispas y Corazones Interactivos -->
+    <canvas id="sparkle-canvas"></canvas>
+
+    <!-- Botón flotante discreto para controlar la música -->
+    <button id="music-toggle" aria-label="Pausar o reanudar música" class="fixed top-4 right-4 z-50 hidden items-center gap-2 px-3.5 py-2 rounded-full glass-card text-warmgold text-xs sm:text-sm font-medium hover:bg-white/10 transition-all cursor-pointer shadow-lg">
+        <span id="music-icon" class="text-base">🎵</span>
+        <span id="music-label" class="hidden sm:inline">Música: Activa</span>
+    </button>
+
+    <!-- ===================================================================== -->
+    <!-- PANTALLA 1: BIENVENIDA INICIAL (EL REGALO)                            -->
+    <!-- ===================================================================== -->
+    <main id="welcome-screen" class="relative z-10 w-full max-w-md mx-auto text-center transition-all duration-700 ease-out">
+        <div class="glass-card rounded-3xl p-8 sm:p-10 flex flex-col items-center">
+            
+            <!-- Icono decorativo de regalo brillante -->
+            <div class="w-20 h-20 rounded-full bg-gradient-to-tr from-amber-500/20 to-yellow-200/20 border border-warmgold/40 flex items-center justify-center mb-6 shadow-inner">
+                <svg class="w-10 h-10 text-warmgold drop-shadow-[0_0_10px_rgba(245,208,118,0.6)]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.25v8.25a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 109.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1114.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+                </svg>
+            </div>
+
+            <p class="text-xs uppercase tracking-[0.25em] text-warmgold/80 font-medium mb-2">
+             
+            </p>
+
+            <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-white leading-tight mb-3">
+                Un detalle especial para ti. <span class="font-script text-4xl sm:text-5xl text-warmgold block mt-1 gold-glow"> 🎁</span>
+            </h1>
+
+            <p class="text-slate-300/90 text-sm sm:text-base font-light leading-relaxed mb-8">
+                Sube un poquito el volumen y toca el botón para abrir tu tarjeta navideña.
+            </p>
+
+            <!-- Botón principal para abrir regalo e iniciar audio -->
+            <button id="open-gift-btn" class="w-full sm:w-auto px-8 py-4 rounded-full bg-gradient-to-r from-amber-300 via-warmgold to-amber-400 text-midnight font-semibold text-base tracking-wide btn-glow cursor-pointer flex items-center justify-center gap-2">
+                <span>Abrir mi regalo</span>
+                <span class="text-lg">✨</span>
+            </button>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- PANTALLA 2: TARJETA PRINCIPAL DE NAVIDAD PARA OLGUITA                 -->
+    <!-- ===================================================================== -->
+    <section id="card-screen" class="relative z-10 w-full max-w-xl mx-auto hidden opacity-0 transition-all duration-1000 my-4 sm:my-8">
+        <div class="glass-card rounded-3xl overflow-hidden relative">
+            
+            <!-- Guirnalda superior de luces navideñas cálidas -->
+            <div class="w-full pt-3 pb-2 px-4 border-b border-warmgold/15 bg-black/20 flex justify-around items-center" aria-hidden="true">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-300 light-warm" style="animation-delay: 0.1s;"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-400 light-rose" style="animation-delay: 0.4s;"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-200 light-warm" style="animation-delay: 0.7s;"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400 light-warm" style="animation-delay: 1.0s;"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-400 light-rose" style="animation-delay: 1.3s;"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-300 light-warm" style="animation-delay: 1.6s;"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-200 light-warm" style="animation-delay: 1.9s;"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-400 light-rose" style="animation-delay: 2.2s;"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-300 light-warm" style="animation-delay: 2.5s;"></span>
+            </div>
+
+            <!-- Contenido de la carta -->
+            <div class="p-6 sm:p-10 md:p-12 text-center">
+                
+                <!-- Encabezado cursivo/serif -->
+                <div class="animate-fade-up delay-1">
+                    <span class="inline-block text-warmgold/90 text-xs sm:text-sm tracking-[0.25em] uppercase mb-2">
+                        Con todo mi cariño
+                    </span>
+                    <h2 class="font-script text-5xl sm:text-6xl text-warmgold gold-glow leading-tight mb-6">
+                        ¡Feliz Navidad, Olguita!
+                    </h2>
+                </div>
+
+                <!-- Divisor ornamental dorado -->
+                <div class="flex items-center justify-center gap-3 mb-7 opacity-70 animate-fade-up delay-1">
+                    <div class="h-[1px] w-12 sm:w-20 bg-gradient-to-r from-transparent to-warmgold"></div>
+                    <span class="text-warmgold text-xs">✦</span>
+                    <div class="h-[1px] w-12 sm:w-20 bg-gradient-to-l from-transparent to-warmgold"></div>
+                </div>
+
+                <!-- Mensaje central sutilmente romántico -->
+                <div class="space-y-5 font-serif text-lg sm:text-xl md:text-[21px] text-slate-100/95 leading-relaxed text-left sm:text-center font-normal">
+                    <p class="animate-fade-up delay-2">
+                        Dicen que la Navidad tiene una magia especial, pero la verdad es que hay personas que logran iluminar los días mucho más que cualquier luz navideña... <span class="italic text-softgold">y tú eres una de ellas.</span>
+                    </p>
+
+                    <p class="animate-fade-up delay-3">
+                        Quería aprovechar  para desearte una Navidad tan bonita, cálida y especial como tú. Gracias por cada plática, cada historía compartida y por hacer que de esos pocos momentos que hemos compartido juntos se sienta distinto.
+                    </p>
+
+                    <p class="animate-fade-up delay-4">
+                        Ojalá este nuevo año nos regale muchos más instantes juntos, porque, sin duda, coincidir contigo ha sido lo mejor que me ha podido pasar. TKM, Olguita, y espero que podamos compartir más Navidades juntos; quizá no físicamente, pero aun desde la distancia, se siente bonito.
+                    </p>
+
+                    <p class="animate-fade-up delay-5 pt-2 font-semibold text-warmgold text-center text-xl sm:text-2xl">
+                        ¡Feliz Navidad, Olguita! Que nunca te falten motivos para sonreír. ✨
+                    </p>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- SECCIÓN INTERACTIVA: TRES ESTRELLAS DE DESEOS             -->
+                <!-- ========================================================= -->
+                <div class="mt-10 pt-7 border-t border-warmgold/20 animate-fade-up delay-6">
+                    <p class="text-xs sm:text-sm uppercase tracking-[0.2em] text-warmgold/90 font-medium mb-5">
+                        Toca cada estrella ✨
+                    </p>
+
+                    <!-- Botones de estrellas -->
+                    <div class="flex justify-center items-center gap-6 sm:gap-10 mb-5">
+                        
+                        <!-- Estrella 1 -->
+                        <button type="button" data-wish="0" class="wish-star star-float group relative p-3 rounded-full bg-white/5 border border-warmgold/30 hover:border-warmgold hover:bg-warmgold/15 transition-all cursor-pointer focus:outline-none" style="animation-delay: 0s;" aria-label="Primera estrella de deseo">
+                            <svg class="w-8 h-8 sm:w-9 sm:h-9 text-warmgold transition-transform duration-300 group-hover:scale-110 group-hover:rotate-12" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+                            </svg>
+                            <span class="star-badge hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-[10px] text-white flex items-center justify-center font-bold">✓</span>
+                        </button>
+
+                        <!-- Estrella 2 -->
+                        <button type="button" data-wish="1" class="wish-star star-float group relative p-3 rounded-full bg-white/5 border border-warmgold/30 hover:border-warmgold hover:bg-warmgold/15 transition-all cursor-pointer focus:outline-none" style="animation-delay: 0.5s;" aria-label="Segunda estrella de deseo">
+                            <svg class="w-8 h-8 sm:w-9 sm:h-9 text-warmgold transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-12" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+                            </svg>
+                            <span class="star-badge hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-[10px] text-white flex items-center justify-center font-bold">✓</span>
+                        </button>
+
+                        <!-- Estrella 3 -->
+                        <button type="button" data-wish="2" class="wish-star star-float group relative p-3 rounded-full bg-white/5 border border-warmgold/30 hover:border-warmgold hover:bg-warmgold/15 transition-all cursor-pointer focus:outline-none" style="animation-delay: 1s;" aria-label="Tercera estrella de deseo">
+                            <svg class="w-8 h-8 sm:w-9 sm:h-9 text-warmgold transition-transform duration-300 group-hover:scale-110 group-hover:rotate-12" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+                            </svg>
+                            <span class="star-badge hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-[10px] text-white flex items-center justify-center font-bold">✓</span>
+                        </button>
+                    </div>
+
+                    <!-- Caja donde se revela el mensaje de la estrella tocada -->
+                    <div id="wish-display" class="min-h-[64px] flex items-center justify-center px-4 py-3 rounded-2xl bg-black/25 border border-warmgold/15 transition-all duration-500">
+                        <p id="wish-text" class="font-serif italic text-base sm:text-lg text-softgold/90">
+                            Cada estrella guarda un pequeño deseo para ti...
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <script>
+        /**
+         * 1. SINTETIZADOR DE CAJA DE MÚSICA NAVIDEÑA ("NOCHE DE PAZ" / SILENT NIGHT)
+         * Utiliza Web Audio API pura para generar tonos cristalinos y cálidos de caja de música,
+         * garantizando que siempre suene sin depender de archivos MP3 externos que puedan fallar.
+         */
+        class MusicBoxPlayer {
+            constructor() {
+                this.ctx = null;
+                this.isPlaying = false;
+                this.timerId = null;
+                this.noteIndex = 0;
+
+                // Frecuencias en Hz de notas musicales
+                const N = {
+                    C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+                    C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00
+                };
+
+                // Melodía completa de "Noche de Paz" (Silent Night) en compás ternario suave
+                // Formato: [frecuencia, duraciónEnBeats] (1 beat ≈ 480ms)
+                this.melody = [
+                    // "No-che de paz..."
+                    [N.G4, 1.5], [N.A4, 0.5], [N.G4, 1.0], [N.E4, 3.0],
+                    // "No-che de a-mor..."
+                    [N.G4, 1.5], [N.A4, 0.5], [N.G4, 1.0], [N.E4, 3.0],
+                    // "To-do duer-me en..."
+                    [N.D5, 2.0], [N.D5, 1.0], [N.B4, 3.0],
+                    // "de-rre-dor..."
+                    [N.C5, 2.0], [N.C5, 1.0], [N.G4, 3.0],
+                    // "En-tre los as-tros que es-"
+                    [N.A4, 2.0], [N.A4, 1.0], [N.C5, 1.5], [N.B4, 0.5], [N.A4, 1.0],
+                    // "par-cen su luz..."
+                    [N.G4, 1.5], [N.A4, 0.5], [N.G4, 1.0], [N.E4, 3.0],
+                    // "Be-lla a-nun-cian-do al ni-"
+                    [N.A4, 2.0], [N.A4, 1.0], [N.C5, 1.5], [N.B4, 0.5], [N.A4, 1.0],
+                    // "ñi-to Je-sús..."
+                    [N.G4, 1.5], [N.A4, 0.5], [N.G4, 1.0], [N.E4, 3.0],
+                    // "Bri-lla la es-tre-lla de..."
+                    [N.D5, 2.0], [N.D5, 1.0], [N.F5, 1.5], [N.D5, 0.5], [N.B4, 1.0],
+                    // "paz..."
+                    [N.C5, 3.0], [N.E5, 3.0],
+                    // "Bri-lla la es-tre-lla de paz."
+                    [N.C5, 1.5], [N.G4, 0.5], [N.E4, 1.0], [N.G4, 1.5], [N.F4, 0.5], [N.D4, 1.0], [N.C4, 4.5]
+                ];
+
+                this.beatDuration = 460; // Milisegundos por pulso (tempo tranquilo y dulce)
+            }
+
+            initContext() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            playBellNote(freq, durationSec) {
+                if (!this.ctx || !this.isPlaying) return;
+
+                const now = this.ctx.currentTime;
+
+                // Oscilador principal (tono puro de caja de música)
+                const osc1 = this.ctx.createOscillator();
+                // Armónico sutil una octava arriba para brillo cristalino
+                const osc2 = this.ctx.createOscillator();
+                const gainNode = this.ctx.createGain();
+                const harmonicGain = this.ctx.createGain();
+
+                osc1.type = 'sine';
+                osc1.frequency.setValueAtTime(freq, now);
+
+                osc2.type = 'triangle';
+                osc2.frequency.setValueAtTime(freq * 2, now);
+
+                // Volumen suave y envolvente tipo campana/celesta
+                const volume = 0.14;
+                gainNode.gain.setValueAtTime(0.0001, now);
+                gainNode.gain.exponentialRampToValueAtTime(volume, now + 0.025);
+                gainNode.gain.exponentialRampToValueAtTime(0.0001, now + durationSec + 1.1);
+
+                harmonicGain.gain.setValueAtTime(0.0001, now);
+                harmonicGain.gain.exponentialRampToValueAtTime(volume * 0.22, now + 0.015);
+                harmonicGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+
+                osc1.connect(gainNode);
+                osc2.connect(harmonicGain);
+                harmonicGain.connect(gainNode);
+                gainNode.connect(this.ctx.destination);
+
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + durationSec + 1.2);
+                osc2.stop(now + durationSec + 1.2);
+            }
+
+            scheduleNext() {
+                if (!this.isPlaying) return;
+
+                const [freq, beats] = this.melody[this.noteIndex];
+                const durationMs = beats * this.beatDuration;
+
+                this.playBellNote(freq, durationMs / 1000);
+
+                this.noteIndex = (this.noteIndex + 1) % this.melody.length;
+
+                this.timerId = setTimeout(() => {
+                    this.scheduleNext();
+                }, durationMs);
+            }
+
+            start() {
+                try {
+                    this.initContext();
+                    if (this.isPlaying) return;
+                    this.isPlaying = true;
+                    this.scheduleNext();
+                } catch (e) {
+                    console.warn("Audio no disponible:", e);
+                }
+            }
+
+            pause() {
+                this.isPlaying = false;
+                if (this.timerId) {
+                    clearTimeout(this.timerId);
+                    this.timerId = null;
+                }
+            }
+
+            toggle() {
+                if (this.isPlaying) {
+                    this.pause();
+                } else {
+                    this.start();
+                }
+                return this.isPlaying;
+            }
+        }
+
+        const musicPlayer = new MusicBoxPlayer();
+
+        /**
+         * 2. ANIMACIÓN DE NIEVE SUAVE EN CANVAS RESPONSIVO
+         */
+        const snowCanvas = document.getElementById('snow-canvas');
+        const snowCtx = snowCanvas.getContext('2d');
+        let snowflakes = [];
+
+        function resizeSnowCanvas() {
+            snowCanvas.width = window.innerWidth;
+            snowCanvas.height = window.innerHeight;
+        }
+
+        function createSnowflakes() {
+            const count = Math.min(Math.floor(window.innerWidth / 10), 110);
+            snowflakes = [];
+            for (let i = 0; i < count; i++) {
+                snowflakes.push({
+                    x: Math.random() * snowCanvas.width,
+                    y: Math.random() * snowCanvas.height,
+                    radius: Math.random() * 2.5 + 0.8,
+                    speedY: Math.random() * 0.75 + 0.25,
+                    speedX: Math.random() * 0.4 - 0.2,
+                    opacity: Math.random() * 0.65 + 0.2,
+                    swing: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function drawSnow() {
+            snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+
+            for (let flake of snowflakes) {
+                flake.swing += 0.015;
+                flake.y += flake.speedY;
+                flake.x += flake.speedX + Math.sin(flake.swing) * 0.25;
+
+                if (flake.y > snowCanvas.height) {
+                    flake.y = -5;
+                    flake.x = Math.random() * snowCanvas.width;
+                }
+                if (flake.x > snowCanvas.width) flake.x = 0;
+                if (flake.x < 0) flake.x = snowCanvas.width;
+
+                snowCtx.beginPath();
+                snowCtx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+                snowCtx.fillStyle = `rgba(255, 250, 240, ${flake.opacity})`;
+                snowCtx.fill();
+            }
+
+            requestAnimationFrame(drawSnow);
+        }
+
+        /**
+         * 3. SISTEMA DE PARTÍCULAS MÁGICAS (CHISPAS DORADAS Y CORAZONES SUTILES)
+         */
+        const sparkleCanvas = document.getElementById('sparkle-canvas');
+        const sparkleCtx = sparkleCanvas.getContext('2d');
+        let particles = [];
+
+        function resizeSparkleCanvas() {
+            sparkleCanvas.width = window.innerWidth;
+            sparkleCanvas.height = window.innerHeight;
+        }
+
+        function spawnBurst(x, y) {
+            const colors = ['#f5d076', '#fde68a', '#fb7185', '#ffffff'];
+            for (let i = 0; i < 26; i++) {
+                const angle = (Math.PI * 2 * i) / 26 + (Math.random() * 0.2);
+                const velocity = Math.random() * 3.5 + 1.2;
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * velocity,
+                    vy: Math.sin(angle) * velocity - 1.2,
+                    size: Math.random() * 5 + 3,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    alpha: 1,
+                    decay: Math.random() * 0.018 + 0.014,
+                    isHeart: i % 4 === 0 // Algunas partículas son corazones sutiles
+                });
+            }
+        }
+
+        function drawHeart(ctx, x, y, size, color, alpha) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(size / 12, size / 12);
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(0, 3);
+            ctx.bezierCurveTo(0, 0, -6, 0, -6, 4);
+            ctx.bezierCurveTo(-6, 8, 0, 11, 0, 13);
+            ctx.bezierCurveTo(0, 11, 6, 8, 6, 4);
+            ctx.bezierCurveTo(6, 0, 0, 0, 0, 3);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawParticles() {
+            sparkleCtx.clearRect(0, 0, sparkleCanvas.width, sparkleCanvas.height);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.04; // Gravedad ligera
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                if (p.isHeart) {
+                    drawHeart(sparkleCtx, p.x, p.y, p.size * 1.4, '#fb7185', p.alpha);
+                } else {
+                    sparkleCtx.save();
+                    sparkleCtx.globalAlpha = p.alpha;
+                    sparkleCtx.fillStyle = p.color;
+                    sparkleCtx.shadowBlur = 8;
+                    sparkleCtx.shadowColor = p.color;
+                    sparkleCtx.beginPath();
+                    sparkleCtx.arc(p.x, p.y, p.size * 0.5, 0, Math.PI * 2);
+                    sparkleCtx.fill();
+                    sparkleCtx.restore();
+                }
+            }
+
+            requestAnimationFrame(drawParticles);
+        }
+
+        /**
+         * 4. LÓGICA DE INTERACCIÓN DE LA TARJETA Y ESTRELLAS
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            resizeSnowCanvas();
+            resizeSparkleCanvas();
+            createSnowflakes();
+            drawSnow();
+            drawParticles();
+
+            window.addEventListener('resize', () => {
+                resizeSnowCanvas();
+                resizeSparkleCanvas();
+            });
+
+            const openGiftBtn = document.getElementById('open-gift-btn');
+            const welcomeScreen = document.getElementById('welcome-screen');
+            const cardScreen = document.getElementById('card-screen');
+            const musicToggle = document.getElementById('music-toggle');
+            const musicIcon = document.getElementById('music-icon');
+            const musicLabel = document.getElementById('music-label');
+
+            // Abrir el regalo y desplegar la carta con música
+            openGiftBtn.addEventListener('click', (e) => {
+                const rect = openGiftBtn.getBoundingClientRect();
+                spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+                // Iniciar caja de música
+                musicPlayer.start();
+
+                // Mostrar botón flotante de audio
+                musicToggle.classList.remove('hidden');
+                musicToggle.classList.add('flex');
+
+                // Transición suave entre pantallas
+                welcomeScreen.style.opacity = '0';
+                welcomeScreen.style.transform = 'scale(0.94)';
+
+                setTimeout(() => {
+                    welcomeScreen.classList.add('hidden');
+                    cardScreen.classList.remove('hidden');
+                    
+                    // Forzar reflow para activar transición de opacidad
+                    void cardScreen.offsetWidth;
+                    cardScreen.style.opacity = '1';
+                }, 550);
+            });
+
+            // Pausar o reanudar música desde el botón flotante
+            musicToggle.addEventListener('click', () => {
+                const playing = musicPlayer.toggle();
+                if (playing) {
+                    musicIcon.textContent = '🎵';
+                    musicLabel.textContent = 'Música: Activa';
+                    musicToggle.classList.add('text-warmgold');
+                    musicToggle.classList.remove('text-slate-400');
+                } else {
+                    musicIcon.textContent = '🔇';
+                    musicLabel.textContent = 'Música: Pausada';
+                    musicToggle.classList.remove('text-warmgold');
+                    musicToggle.classList.add('text-slate-400');
+                }
+            });
+
+            // Deseos sutiles de las tres estrellas interactivas
+            const wishes = [
+                "1. Por más risas juntos este año... porque contigo el tiempo siempre pasa volando. ✨",
+                "2. Porque tu sonrisa tiene el poder de alegrar cualquier día, incluso los más grises. 💛",
+                "3. Por todo lo bonito que está por venir... ojalá me toque compartirlo cerca de ti. 🌟"
+            ];
+
+            const wishStars = document.querySelectorAll('.wish-star');
+            const wishText = document.getElementById('wish-text');
+            const wishDisplay = document.getElementById('wish-display');
+
+            wishStars.forEach((star) => {
+                star.addEventListener('click', (e) => {
+                    const index = parseInt(star.getAttribute('data-wish'), 10);
+                    const rect = star.getBoundingClientRect();
+
+                    // Lluvia de chispas doradas y corazones desde la estrella tocada
+                    spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+                    // Marcar estrella como descubierta
+                    star.classList.add('bg-warmgold/20', 'border-warmgold');
+                    const badge = star.querySelector('.star-badge');
+                    if (badge) badge.classList.remove('hidden');
+
+                    // Animar cambio de texto en el cuadro de deseos
+                    wishDisplay.style.transform = 'scale(0.98)';
+                    wishText.style.opacity = '0';
+
+                    setTimeout(() => {
+                        wishText.textContent = wishes[index];
+                        wishText.classList.remove('italic');
+                        wishText.classList.add('text-warmgold', 'font-medium');
+                        wishText.style.opacity = '1';
+                        wishDisplay.style.transform = 'scale(1)';
+                        wishDisplay.classList.add('border-warmgold/40', 'bg-warmgold/10');
+                    }, 180);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
